@@ -1,0 +1,44 @@
+
+name: Gerar APK do THS PLAYER
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: |
+          test -f THS-PLAYER-PACOTE-IPHONE.zip
+          mkdir -p projeto-extraido
+          unzip -q THS-PLAYER-PACOTE-IPHONE.zip -d projeto-extraido
+          test -f projeto-extraido/ths-tv/settings.gradle
+          cp -a projeto-extraido/ths-tv/. .
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: THS-PLAYER-TV-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
